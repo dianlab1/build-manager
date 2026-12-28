@@ -17,7 +17,8 @@ if ("serviceWorker" in navigator) {
         console.error("Service worker registration failed:", err);
     });
 
-    let refreshing = false;
+    // The very first install also takes control, but there is nothing to reload for
+    let refreshing = !navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", function () {
         if (refreshing) return;
         refreshing = true;
@@ -37,8 +38,20 @@ function checkForUpdates() {
         alert("App isn't ready yet — try again in a moment.");
         return;
     }
+
+    // An update that was turned down earlier is still ready to go
+    if (swRegistration.waiting) {
+        promptUserToUpdate(swRegistration.waiting);
+        return;
+    }
+
     swRegistration.update().then(function () {
-        alert("Checked for updates.");
+        // A new version announces itself once it has downloaded
+        if (!swRegistration.installing && !swRegistration.waiting) {
+            alert("You have the latest version.");
+        }
+    }).catch(function () {
+        alert("Couldn't check for updates. Are you online?");
     });
 }
 

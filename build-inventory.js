@@ -4,20 +4,35 @@ document.getElementById('back').addEventListener("click", function () {
 
 let buildList = document.querySelector("#build-list");
 let currentEditId = null;
+let builds = [];
 
-function renderBuildList() {
+async function renderBuildList() {
+    try {
+        builds = await getItems(BUILDS);
+    } catch (error) {
+        console.error("Could not read saved builds:", error);
+        buildList.textContent = "Your builds could not be loaded. Please close the app and open it again.";
+        return;
+    }
+
     buildList.innerHTML = "";
 
-    let savedBuilds = JSON.parse(localStorage.getItem("savedBuilds")) || [];
-
-    savedBuilds.forEach(function (build) {
+    builds.forEach(function (build) {
         let buildItem = document.createElement("div");
         buildItem.classList.add("build-item");
         buildItem.setAttribute("data-id", build.id);
-        buildItem.innerHTML = `
-            <h3>${build.name}</h3>
-            ${build.image ? `<img src="${build.image}" alt="${build.name}">` : ""}
-        `;
+
+        let heading = document.createElement("h3");
+        heading.textContent = build.name;
+        buildItem.appendChild(heading);
+
+        if (build.image) {
+            let photo = document.createElement("img");
+            photo.src = build.image;
+            photo.alt = build.name;
+            buildItem.appendChild(photo);
+        }
+
         buildList.appendChild(buildItem);
 
         buildItem.addEventListener("click", function () {
@@ -28,16 +43,20 @@ function renderBuildList() {
 
 renderBuildList();
 
-document.getElementById('close-edit').addEventListener("click", function () {
-    document.getElementById('edit-modal').classList.add("hidden");
-});
+function closeEditModal() {
+    document.getElementById("edit-modal").classList.add("hidden");
+}
 
-function openEditModal(id) {
-    let savedBuilds = JSON.parse(localStorage.getItem("savedBuilds")) || [];
+document.getElementById("close-edit").addEventListener("click", closeEditModal);
 
-    let buildToEdit = savedBuilds.find(function (build) {
+function findBuild(id) {
+    return builds.find(function (build) {
         return build.id === id;
     });
+}
+
+function openEditModal(id) {
+    let buildToEdit = findBuild(id);
 
     currentEditId = id;
 
@@ -46,35 +65,39 @@ function openEditModal(id) {
     document.getElementById("edit-modal").classList.remove("hidden");
 }
 
-document.getElementById("save-edit").addEventListener("click", function () {
-    let savedBuilds = JSON.parse(localStorage.getItem("savedBuilds")) || [];
+document.getElementById("save-edit").addEventListener("click", async function () {
+    let updatedBuild = {
+        ...findBuild(currentEditId),
+        name: document.getElementById("edit-build-name").value
+    };
 
-    let buildToUpdate = savedBuilds.find(function (build) {
-        return build.id === currentEditId;
-    });
+    try {
+        await saveItem(BUILDS, updatedBuild);
+    } catch (error) {
+        console.error("Could not save build:", error);
+        alert(saveErrorMessage(error));
+        return;
+    }
 
-    buildToUpdate.name = document.getElementById("edit-build-name").value;
-
-    localStorage.setItem("savedBuilds", JSON.stringify(savedBuilds));
-
-    document.getElementById("edit-modal").classList.add("hidden");
+    closeEditModal();
     renderBuildList();
 });
 
-document.getElementById("delete-build").addEventListener("click", function () {
+document.getElementById("delete-build").addEventListener("click", async function () {
     let confirmed = confirm("Are you sure you want to delete this build?");
 
     if (!confirmed) {
         return;
     }
 
-    let savedBuilds = JSON.parse(localStorage.getItem("savedBuilds")) || [];
+    try {
+        await deleteItem(BUILDS, currentEditId);
+    } catch (error) {
+        console.error("Could not delete build:", error);
+        alert("Not deleted: something went wrong. Please try again.");
+        return;
+    }
 
-    let updatedBuilds = savedBuilds.filter(function (build) {
-        return build.id !== currentEditId;
-    });
-
-    localStorage.setItem("savedBuilds", JSON.stringify(updatedBuilds));
+    closeEditModal();
     renderBuildList();
-    document.getElementById("edit-modal").classList.add("hidden");
 });

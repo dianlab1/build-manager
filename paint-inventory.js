@@ -4,27 +4,40 @@ document.getElementById('back').addEventListener("click", function () {
 
 let paintList = document.querySelector("#paint-list");
 let currentEditId = null;
+let paints = [];
 
-function renderPaintList() {
+async function renderPaintList() {
+    try {
+        paints = await getItems(PAINTS);
+    } catch (error) {
+        console.error("Could not read saved paints:", error);
+        paintList.textContent = "Your paints could not be loaded. Please close the app and open it again.";
+        return;
+    }
+
     paintList.innerHTML = "";
 
-    let savedPaints = JSON.parse(localStorage.getItem("savedPaints")) || [];
-
-    savedPaints.forEach(function (paint) {
-        let hexValue = codeToHex[paint.code] || "#cccccc";
+    paints.forEach(function (paint) {
         let paintItem = document.createElement("div");
         paintItem.classList.add("paint-item");
         paintItem.setAttribute("data-id", paint.id);
         paintItem.innerHTML = `
         <div id="paint-inv-head">
-            <div class="color-swatch" style="background-color: ${hexValue}"></div>
-            <h3>${paint.brand}</h3>
+            <div class="color-swatch"></div>
+            <h3></h3>
         </div>
-            <p><strong>Code:</strong> ${paint.code}</p>
-            <p><strong>Name:</strong> ${paint.name}</p>
-            <p><strong>Fullness:</strong> ${paint.fullness}</p>
-            
+            <p><strong>Code:</strong> <span class="paint-code"></span></p>
+            <p><strong>Name:</strong> <span class="paint-name"></span></p>
+            <p><strong>Fullness:</strong> <span class="paint-fullness"></span></p>
         `;
+
+        // Filled in as plain text, so typed or restored text is never run as HTML
+        paintItem.querySelector(".color-swatch").style.backgroundColor = codeToHex[paint.code] || "#cccccc";
+        paintItem.querySelector("h3").textContent = paint.brand;
+        paintItem.querySelector(".paint-code").textContent = paint.code;
+        paintItem.querySelector(".paint-name").textContent = paint.name;
+        paintItem.querySelector(".paint-fullness").textContent = paint.fullness;
+
         paintList.appendChild(paintItem);
 
         paintItem.addEventListener("click", function () {
@@ -35,21 +48,23 @@ function renderPaintList() {
 
 renderPaintList();
 
-document.getElementById('close-edit').addEventListener("click", function () {
-    document.getElementById('edit-modal').classList.add("hidden");
-});
+function closeEditModal() {
+    document.getElementById("edit-modal").classList.add("hidden");
+}
 
-function openEditModal(id) {
-    let savedPaints = JSON.parse(localStorage.getItem("savedPaints")) || [];
+document.getElementById("close-edit").addEventListener("click", closeEditModal);
 
-    // your task: find the paint object in savedPaints whose .id matches the id parameter
-    let paintToEdit = savedPaints.find(function (paint) {
+function findPaint(id) {
+    return paints.find(function (paint) {
         return paint.id === id;
     });
+}
+
+function openEditModal(id) {
+    let paintToEdit = findPaint(id);
 
     currentEditId = id;
 
-    // your task: set each modal input's .value to that paint's corresponding property
     document.getElementById("edit-brand").value = paintToEdit.brand;
     document.getElementById("edit-code").value = paintToEdit.code;
     document.getElementById("edit-name").value = paintToEdit.name;
@@ -58,38 +73,42 @@ function openEditModal(id) {
     document.getElementById("edit-modal").classList.remove("hidden");
 }
 
-document.getElementById("save-edit").addEventListener("click", function () {
-    let savedPaints = JSON.parse(localStorage.getItem("savedPaints")) || [];
+document.getElementById("save-edit").addEventListener("click", async function () {
+    let updatedPaint = {
+        ...findPaint(currentEditId),
+        brand: document.getElementById("edit-brand").value,
+        code: document.getElementById("edit-code").value.trim().toUpperCase(),
+        name: document.getElementById("edit-name").value,
+        fullness: document.getElementById("edit-fullness").value
+    };
 
-    let paintToUpdate = savedPaints.find(function (paint) {
-        return paint.id === currentEditId;
-    });
+    try {
+        await saveItem(PAINTS, updatedPaint);
+    } catch (error) {
+        console.error("Could not save paint:", error);
+        alert(saveErrorMessage(error));
+        return;
+    }
 
-    paintToUpdate.brand = document.getElementById("edit-brand").value;
-    paintToUpdate.code = document.getElementById("edit-code").value;
-    paintToUpdate.name = document.getElementById("edit-name").value;
-    paintToUpdate.fullness = document.getElementById("edit-fullness").value;
-
-    localStorage.setItem("savedPaints", JSON.stringify(savedPaints));
-
-    document.getElementById("edit-modal").classList.add("hidden");
+    closeEditModal();
     renderPaintList();
 });
 
-document.getElementById("delete-paint").addEventListener("click", function () {
+document.getElementById("delete-paint").addEventListener("click", async function () {
     let confirmed = confirm("Are you sure you want to delete this paint?");
 
     if (!confirmed) {
         return;
     }
 
-    let savedPaints = JSON.parse(localStorage.getItem("savedPaints")) || [];
+    try {
+        await deleteItem(PAINTS, currentEditId);
+    } catch (error) {
+        console.error("Could not delete paint:", error);
+        alert("Not deleted: something went wrong. Please try again.");
+        return;
+    }
 
-    let updatedPaints = savedPaints.filter(function (paint) {
-        return paint.id !== currentEditId;
-    });
-
-    localStorage.setItem("savedPaints", JSON.stringify(updatedPaints));
+    closeEditModal();
     renderPaintList();
-    document.getElementById("edit-modal").classList.add("hidden");
 });
