@@ -1,0 +1,277 @@
+{
+  "skills": {
+    "pwa-accessibility": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "2241c6ac0ea3e26300c4c5c316a37a671beb3b31a697333e3dbd1bcb2d86f730",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-accessibility/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-analytics": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "03d56b7ff460b982cdbcd9b69a29d9dd1d48106bcdba6fbadc8d63c02fed248d",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-analytics/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-app-features": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "0f88a7166d924dfe46c8275bf20794f0fe1e2a34e3d8a2e0f671d5353e624088",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-app-features/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-apple-app-store": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "b82d224d637cedef969ac0f12895b0a5c3dccfde0e2584bf85e71a3b914633a9",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-apple-app-store/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-audit": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "e3ad5b23c078c81fc76a3f92318d7efedd60a2d3dc3b9e6f9670ce4c8a96922f",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-audit/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-convert": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "616cf801f90f73f5db58e62cf37cb1ecfd9dd4afe6dca4fc2860fa919c057f2e",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-convert/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-debug": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "52a62c08cf44595c20f97e6f09ed8a6d394649a23865c9fe841a355c4a205690",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-debug/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-for-bookings": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "8109fd378fed6699e4d9f35da01e4be7a3821cf99c3c2104737a86d99f50adb9",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-for-bookings/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-for-content": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "a78abc23c1535e5ee843ec5c7d696a5e0b3f54db7e7977c196129e67fdff32f3",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-for-content/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-for-field-work": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "805e4fefbbafc05e34dde17ffcd5474b9233816c7f3c7b1fb5f5e6c5972ece37",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-for-field-work/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-for-games": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "565140f093c614d3aab25e2a8bf676f39c4376bf98b1ccf2295c7a84074ac13e",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-for-games/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-for-learning": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "079c80ea1c814fcc4b4ec555583f74d3e5e099401f5089d06cd4af8f92185de6",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-for-learning/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-for-media": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "08ec86c5eae44729c42134e0f85ac036afe05b6f5fc8d3edcee98f5d00a9e4e2",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-for-media/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-for-saas": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "34d9fdb419aabb5e178c6955577bd53b26f9cb57af09800bfa8f532bbdbc2938",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-for-saas/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-for-shops": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "0ac3f13cc0dc0b35e0e3ba9a9aef1a62cdf7c2f23a998ea0d7c359b17fd3806a",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-for-shops/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-frameworks": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "34bd2c13603dbfaa2bedac394fd00f9c6ebdc29ce5a129d8b07f7ad831a03db5",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-frameworks/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-get-listed": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "2237de0e1d0a3c7a1318468b383cd83b77bd757b5e324c874606b66b5d636a82",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-get-listed/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-google-play": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "92f775b787f32e67b1d033390dd66949933dda1b6cfed742f0ad27e95de09ce6",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-google-play/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-icons": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "ccc0682bcbe1034da2d5fb251acfde9bcc243edc32024966417333b4a05b74d3",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-icons/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-install-prompt": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "cd11f204d0b8f2bbb2c2746a9a825e40e9e109ba69b2c63ac6bcc4322739aa3d",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-install-prompt/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-ios": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "758f41f1268ec2252abb2c692f6c1e4febf97968d36a17e424329e3922e7f8d1",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-ios/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-manifest": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "6b2e27b7ce63c391c08fcc3272e683c12e4b85fc672eb26a4ec63ac8ffeb0355",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-manifest/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-microsoft-store": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "04c9b043329959339a926f2bf59d97e38a2807179d3a2ce0223591be299edc44",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-microsoft-store/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-migrate": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "972d419c279f4098301882b6f0d284037598d15cf34bbadb4308d42d34cca034",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-migrate/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-offline-data": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "3053ce4e56e54a3d5ae4e19dbfb968186c92dea9b566e48dc9efbf3e667c0823",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-offline-data/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-performance": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "5386bc43f5ecebaef6a5563f73caec75a15cf62362368ef66921d416fa4a5f2c",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-performance/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-push": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "55ae2d4da6ff145ad96c1d05668e2bfba84987ce3c43110117cbf763a3792876",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-push/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-rescue": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "cac723f32752e19f373344937c35118ef6faccb59b0ce32ab0a6a744ee094d9e",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-rescue/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-security": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "1074f50fd75d0557b5d33406ab5bfb73ec858bff3a883cd504860c939b25a692",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-security/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-service-worker": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "efa2f31a62c96530e9eaf2f41a2019152304e5f6f0ba2fde7200e0fcf386f4f6",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-service-worker/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-start": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "0e7c90fc68a8f7cebee547e5ef29117b8a80710cc16d4d557d4babbe851d1bd9",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-start/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-store": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "5cd76ac39882cceddd994c9587de12a9b1c21094bfdfc7e12dcc01af9069e677",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-store/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-test": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "ba0c04bddbf99b17385ee7afd93deef92ff5e8cb531dbeb7b70f6d346e8c813c",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-test/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    },
+    "pwa-updates": {
+      "commit": "a765c12b6fab97518a938e900d82ea013320e1ea",
+      "computedHash": "929ae0088ba4870a31df726d84e38d3f3e0cbb81bbcebe4213f485b13564eed9",
+      "installMode": "copy",
+      "skillPath": "skills/pwa-updates/SKILL.md",
+      "source": "pwalive/pwa-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- pwa-skills: pwa-service-worker/offline.html 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>You are offline</title>
+  <!-- Keep this page self-contained: everything it needs must be saved with it. -->
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 32rem; padding: 2rem; }
+    a { display: inline-block; padding: .6rem 1.2rem; border-radius: .5rem; background: #1d4ed8; color: #fff; text-decoration: none; }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>You are offline</h1>
+    <p>This page is not saved on this device yet. Pages you opened before still work.</p>
+    <!-- An empty address means "this page again", so it works without a script. -->
+    <p><a href="">Try Again</a></p>
+  </main>
+</body>
+</html>
