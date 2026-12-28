@@ -26,6 +26,19 @@ let cameraStream = null;
 // Keeps track of whether we currently have a snapshot
 let hasSnapshot = false;
 
+let isSaving = false;
+
+
+// ============================================================
+// STATUS MESSAGE
+// ============================================================
+
+const statusMessage = document.getElementById("status-message");
+
+function showStatus(text) {
+    statusMessage.textContent = text;
+}
+
 
 // ============================================================
 // BACK BUTTON
@@ -131,6 +144,8 @@ async function startCamera() {
             error
         );
 
+        showStatus("The camera isn't available. Allow camera access for this app and open this page again.");
+
     }
 
 }
@@ -183,7 +198,17 @@ startCamera();
 
 captureBtn.addEventListener(
     "click",
-    function () {
+    async function () {
+
+
+        // A snapshot is already showing: go back to the live camera to retake it
+        if (hasSnapshot) {
+
+            showStatus("");
+            await startCamera();
+            return;
+
+        }
 
 
         // Make sure the camera is ready
@@ -196,6 +221,8 @@ captureBtn.addEventListener(
             console.error(
                 "Camera is not ready."
             );
+
+            showStatus("The camera isn't ready yet.");
 
             return;
 
@@ -239,14 +266,11 @@ captureBtn.addEventListener(
 
 
         // ====================================================
-        // CONVERT FRAME TO IMAGE
+        // CONVERT FRAME TO A SMALLER IMAGE
         // ====================================================
 
         const imageDataUrl =
-            canvas.toDataURL(
-                "image/jpeg",
-                0.9
-            );
+            canvasToPhoto(canvas);
 
 
         // ====================================================
@@ -268,6 +292,8 @@ captureBtn.addEventListener(
 
         // We now have a valid snapshot
         hasSnapshot = true;
+
+        showStatus("");
 
 
         // ====================================================
@@ -307,6 +333,8 @@ saveBtn.addEventListener(
                 "Take a snapshot before uploading the build."
             );
 
+            showStatus("Take a snapshot of the build first.");
+
             return;
 
         }
@@ -336,41 +364,38 @@ saveBtn.addEventListener(
 
 
         // ====================================================
-        // GET EXISTING BUILDS
+        // SAVE BUILD
         // ====================================================
 
-        let existingBuilds =
-            JSON.parse(
-                localStorage.getItem(
-                    "savedBuilds"
-                )
-            ) || [];
+        // Ignore more taps until this one is finished
+        if (isSaving) {
+            return;
+        }
+
+        isSaving = true;
+
+        try {
+
+            await saveItem(BUILDS, savedBuild);
+
+        }
+
+        catch (error) {
+
+            console.error("Could not save build:", error);
+            showStatus(saveErrorMessage(error));
+            return;
+
+        }
+
+        finally {
+
+            isSaving = false;
+
+        }
 
 
-        // ====================================================
-        // ADD NEW BUILD
-        // ====================================================
-
-        existingBuilds.push(
-            savedBuild
-        );
-
-
-        // ====================================================
-        // SAVE TO LOCAL STORAGE
-        // ====================================================
-
-        localStorage.setItem(
-            "savedBuilds",
-            JSON.stringify(
-                existingBuilds
-            )
-        );
-
-
-        console.log(
-            "Build successfully uploaded."
-        );
+        showStatus("Build saved.");
 
 
         // ====================================================

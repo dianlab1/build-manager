@@ -449,6 +449,61 @@ p {
 
 
 /* ============================================================
+   STATUS MESSAGE
+   ============================================================ */
+
+#status-message {
+
+    max-width: 600px;
+    margin: 0 auto 15px;
+    padding: 10px 14px;
+
+    border-radius: 10px;
+    background: var(--card-color);
+    color: var(--dark-text);
+
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+
+}
+
+#status-message:empty {
+    display: none;
+}
+
+
+/* ============================================================
+   BACK UP / RESTORE
+   ============================================================ */
+
+.backup-tools {
+
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+
+}
+
+.backup-tools button {
+
+    flex: 1;
+    min-height: 44px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-color);
+    color: var(--dark-text);
+
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+
+}
+
+
+/* ============================================================
    CANVAS
    ============================================================ */
 

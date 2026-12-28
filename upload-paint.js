@@ -27,6 +27,63 @@ let cameraStream = null;
 // Keeps track of whether a valid snapshot exists
 let hasSnapshot = false;
 
+let isSaving = false;
+
+// Goes up with every save, so a scan that finishes late is ignored
+let currentScan = 0;
+
+
+// ============================================================
+// STATUS MESSAGE
+// ============================================================
+
+const statusMessage = document.getElementById("status-message");
+
+function showStatus(text) {
+    statusMessage.textContent = text;
+}
+
+
+// ============================================================
+// TEXT READER
+// ============================================================
+
+let scannerPromise = null;
+
+function getScanner() {
+
+    if (!scannerPromise) {
+
+        const scannerFolder =
+            new URL("lib/tesseract", document.baseURI).href;
+
+        scannerPromise = Tesseract.createWorker("eng", 1, {
+            workerPath: scannerFolder + "/worker.min.js",
+            corePath: scannerFolder,
+            langPath: scannerFolder,
+            workerBlobURL: false,
+            errorHandler: function (error) {
+                console.error("Scanner error:", error);
+            }
+        });
+
+        // Let the next scan try again after a failure
+        scannerPromise.catch(function () {
+            scannerPromise = null;
+        });
+
+    }
+
+    return scannerPromise;
+
+}
+
+// Load it right away: the first scan is faster, and the files
+// are then saved for scanning without a connection
+getScanner().catch(function (error) {
+    console.error("Could not load the scanner:", error);
+});
+
 
 // ============================================================
 // BACK BUTTON
@@ -117,6 +174,8 @@ async function startCamera() {
             "Could not start camera:",
             error
         );
+
+        showStatus("The camera isn't available. You can still type in the paint details below.");
 
     }
 
@@ -358,6 +417,16 @@ captureBtn.addEventListener("click", async () => {
         return;
     }
 
+    // A snapshot is already showing: go back to the live camera to retake it
+    if (hasSnapshot) {
+
+        showStatus("");
+        await startCamera();
+        return;
+
+    }
+
+
     // Make sure camera is actually ready
     if (
         !cameraStream ||
@@ -369,6 +438,8 @@ captureBtn.addEventListener("click", async () => {
             "Camera is not ready."
         );
 
+        showStatus("The camera isn't ready. You can also type in the paint details below.");
+
         return;
 
     }
@@ -376,6 +447,10 @@ captureBtn.addEventListener("click", async () => {
 
     // Mark scanner as busy
     captureBtn.dataset.scanning = "true";
+
+    const thisScan = currentScan;
+
+    showStatus("Reading the label...");
 
 
     // ========================================================
@@ -422,9 +497,8 @@ captureBtn.addEventListener("click", async () => {
 
 
         const result =
-            await Tesseract.recognize(
-                imageDataUrl,
-                "eng"
+            await (await getScanner()).recognize(
+                imageDataUrl
             );
 
 
@@ -441,11 +515,19 @@ captureBtn.addEventListener("click", async () => {
         );
 
 
+        // The paint was already saved by hand while we were scanning
+        if (thisScan !== currentScan) {
+            return;
+        }
+
+
         // ====================================================
         // DEFAULT BRAND
         // ====================================================
 
-        brandInput.value = "Tamiya";
+        if (!brandInput.value) {
+            brandInput.value = "Tamiya";
+        }
 
 
         // ====================================================
@@ -598,7 +680,9 @@ captureBtn.addEventListener("click", async () => {
             // ------------------------------------------------
 
             resultImage.src =
-                imageDataUrl;
+                canvasToPhoto(canvas);
+
+            brandInput.value = "Tamiya";
 
 
             video.style.display =
@@ -620,6 +704,8 @@ captureBtn.addEventListener("click", async () => {
             console.log(
                 "Snapshot frozen."
             );
+
+            showStatus("Paint recognized. Check the details, then tap Upload Paint.");
 
         }
 
@@ -649,6 +735,8 @@ captureBtn.addEventListener("click", async () => {
                 "Camera remains live. Try again."
             );
 
+            showStatus("Couldn't read the label. Try again, or type in the details below.");
+
         }
 
     }
@@ -660,6 +748,10 @@ captureBtn.addEventListener("click", async () => {
             error
         );
 
+        if (thisScan === currentScan) {
+            showStatus("Scanning isn't available right now. You can type in the details below.");
+        }
+
 
         // OCR failed, so keep camera live
         hasSnapshot = false;
@@ -667,8 +759,13 @@ captureBtn.addEventListener("click", async () => {
     }
 
 
-    // Scanner is ready for another attempt
-    captureBtn.dataset.scanning = "false";
+
+    finally {
+
+        // Scanner is ready for another attempt
+        captureBtn.dataset.scanning = "false";
+
+    }
 
 });
 
@@ -683,37 +780,35 @@ saveBtn.addEventListener(
 
 
         // ====================================================
-        // MAKE SURE A SUCCESSFUL SNAPSHOT EXISTS
+        // GET FORM DATA
         // ====================================================
 
-        if (
-            !hasSnapshot ||
-            !resultImage.src
-        ) {
+        const brandName =
+            brandInput.value.trim() || "Tamiya";
 
-            console.warn(
-                "No successfully scanned paint."
-            );
+
+        const colorCode =
+            colorCodeInput.value.trim().toUpperCase();
+
+
+        const colorName =
+            colorNameInput.value.trim();
+
+
+        // A photo is optional, but the paint needs a code or a name
+        if (!colorCode && !colorName) {
+
+            showStatus("Scan the label, or type in a color code or name first.");
 
             return;
 
         }
 
 
-        // ====================================================
-        // GET FORM DATA
-        // ====================================================
-
-        const brandName =
-            brandInput.value;
-
-
-        const colorCode =
-            colorCodeInput.value;
-
-
-        const colorName =
-            colorNameInput.value;
+        // Ignore more taps until this one is finished
+        if (isSaving) {
+            return;
+        }
 
 
         // ====================================================
@@ -730,7 +825,7 @@ saveBtn.addEventListener(
 
             name: colorName,
 
-            image: resultImage.src,
+            image: hasSnapshot ? resultImage.src : "",
 
             fullness: fullnessInput.value
 
@@ -744,35 +839,35 @@ saveBtn.addEventListener(
 
 
         // ====================================================
-        // GET EXISTING PAINTS
+        // SAVE PAINT
         // ====================================================
 
-        let existingPaints =
-            JSON.parse(
-                localStorage.getItem(
-                    "savedPaints"
-                )
-            ) || [];
+        isSaving = true;
+
+        try {
+
+            await saveItem(PAINTS, savedData);
+
+        }
+
+        catch (error) {
+
+            console.error("Could not save paint:", error);
+            showStatus(saveErrorMessage(error));
+            return;
+
+        }
+
+        finally {
+
+            isSaving = false;
+
+        }
 
 
-        // Add new paint
-        existingPaints.push(
-            savedData
-        );
+        currentScan++;
 
-
-        // Save to localStorage
-        localStorage.setItem(
-            "savedPaints",
-            JSON.stringify(
-                existingPaints
-            )
-        );
-
-
-        console.log(
-            "Paint successfully saved."
-        );
+        showStatus("Paint saved.");
 
 
         // ====================================================
@@ -820,6 +915,9 @@ saveBtn.addEventListener(
 
 
         await startCamera();
+
+        // Say it again: a blocked camera replaces the message above
+        showStatus("Paint saved.");
 
 
         console.log(
