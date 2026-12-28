@@ -1,71 +1,70 @@
-// let imageSource = document.getElementById("file-input");
+// ============================================================
+// HOME
+// ============================================================
 
-// document.getElementById("go").addEventListener("click", async function () {
-//     const result = await Tesseract.recognize(
-//         imageSource.files[0],
-//         'eng',
-//     );
-//     console.log(result.data.text); // the raw extracted text
-// });
+const homeMessage = document.getElementById("home-message");
 
-// const video = document.getElementById('video-feed');
 
-// const captureBtn = document.getElementById('capture-btn');
-// const canvas = document.getElementById('capture-canvas');
-// const resultImage = document.getElementById('snapshot-result');
+function showTotal(name, count) {
+    document.getElementById(name + "-total").textContent = count;
+    document.getElementById(name + "-total-label").textContent =
+        count === 1 ? name : name + "s";
+}
 
-// // 1. Request access to the rear camera ('environment')
-// navigator.mediaDevices.getUserMedia({
-//     video: { facingMode: 'environment' },
-//     audio: false
-// })
-//     .then(stream => {
-//         // Feed the live stream into the HTML video element
-//         video.srcObject = stream;
-//     })
-//     .catch(err => {
-//         console.error("Error accessing camera: ", err);
-//     });
 
-// // 2. Capture a single frame from the video stream
-// captureBtn.addEventListener('click', () => {
-//     const context = canvas.getContext('2d');
+async function renderHome() {
+    let paints;
+    let builds;
 
-//     // Set canvas dimensions to match the actual video stream
-//     canvas.width = video.videoWidth;
-//     canvas.height = video.videoHeight;
+    try {
+        paints = await getItems(PAINTS);
+        builds = await getItems(BUILDS);
+    } catch (error) {
+        console.error("Could not read the collection:", error);
+        showNotice(homeMessage, "Your collection could not be loaded. Please close the app and open it again.");
+        return;
+    }
 
-//     // Draw the current video frame onto the canvas
-//     context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    showTotal("paint", paints.length);
+    showTotal("build", builds.length);
 
-//     // Convert the canvas drawing into a usable Base64 Image URL
-//     const imageDataUrl = canvas.toDataURL('image/jpeg');
+    showNotice(
+        homeMessage,
+        paints.length + builds.length === 0
+            ? "Your shelves are empty. Add your first paint by scanning its label or typing its code."
+            : ""
+    );
 
-//     // Display or process your input image
-//     resultImage.src = imageDataUrl;
-// });
+    const low = paints.filter(isRunningLow).sort(function (a, b) {
+        return FILL_LEVELS[a.fullness] - FILL_LEVELS[b.fullness];
+    });
 
-// Open Inventory Pages
-let paintInv = document.querySelector("#paint-inventory");
+    document.getElementById("low-section").hidden = low.length === 0;
+    document.getElementById("low-list").replaceChildren(
+        ...low.slice(0, 12).map(function (paint) {
+            const item = makePaintItem(paint);
+            item.addEventListener("click", function () {
+                window.location.href = "paint-inventory.html?show=low&edit=" + paint.id;
+            });
+            return item;
+        })
+    );
 
-paintInv.addEventListener("click", function () {
-    window.location.href = "paint-inventory.html";
-});
+    const latest = builds.sort(function (a, b) {
+        return b.id - a.id;
+    });
 
-let buildInv = document.querySelector("#build-inventory");
+    document.getElementById("latest-section").hidden = latest.length === 0;
+    document.getElementById("latest-list").replaceChildren(
+        ...latest.slice(0, 6).map(function (build) {
+            const item = makeBuildItem(build);
+            item.addEventListener("click", function () {
+                window.location.href = "build-inventory.html?edit=" + build.id;
+            });
+            return item;
+        })
+    );
+}
 
-buildInv.addEventListener("click", function () {
-    window.location.href = "build-inventory.html";
-});
-
-let paintUp = document.querySelector("#paint-image");
-
-paintUp.addEventListener("click", function () {
-    window.location.href = "upload-paint.html";
-});
-
-let buildUp = document.querySelector("#build-image");
-
-buildUp.addEventListener("click", function () {
-    window.location.href = "upload-build.html";
-});
+renderHome();
+onReturn(renderHome);

@@ -3,49 +3,61 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Build - Hobby Lair</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Add build - Hobby Lair</title>
+    <meta name="theme-color" content="#12352d">
+    <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hobby Lair">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <link rel="icon" href="icons/icon-192.png">
-    <meta name="mobile-web-app-capable" content="yes">
 </head>
 
-<body>
-    <div id="back">Main Menu</div>
-    <div id="main-heading">Upload Build</div>
+<body class="adding" data-page="add">
+    <aside class="side">
+        <a class="brand" href="index.html">Hobby Lair</a>
+        <nav class="tabs" aria-label="Main">
+            <a href="index.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#home"></use></svg><span>Home</span></a>
+            <a href="paint-inventory.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#jar"></use></svg><span>Paints</span></a>
+            <a href="build-inventory.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#car"></use></svg><span>Builds</span></a>
+        </nav>
+    </aside>
 
-    <div class="output">
-        <video id="video-feed" autoplay playsinline></video>
-    </div>
-    <img id="build-result" alt="Snapshot result">
-    <canvas id="capture-build" style="display: none;"></canvas>
+    <main>
+        <header class="page-head">
+            <a id="back" class="back" href="build-inventory.html" aria-label="Back to builds"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#back"></use></svg></a>
+            <h1>Add build</h1>
+        </header>
 
-    <p id="status-message" role="status"></p>
+        <div class="add-layout">
+            <div id="camera" class="camera">
+                <video id="video-feed" autoplay playsinline muted></video>
+                <img id="build-result" alt="Your snapshot">
+                <div class="camera-guide guide-build" aria-hidden="true"></div>
+                <p class="camera-off"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#camera"></use></svg>The camera is off</p>
+            </div>
+            <canvas id="capture-build" hidden></canvas>
 
-    <div class="paint-buttons">
-        <!-- <div id="left">
-            <div id="scan-image">Scan Paint</div>
-        </div> -->
-        <div id="middle">
-            <div id="upload-build">Upload Build</div>
+            <div class="paper">
+                <div class="field">
+                    <label for="build-name">Build name</label>
+                    <input type="text" id="build-name" placeholder="e.g. Subaru Impreza" autocomplete="off">
+                </div>
+            </div>
         </div>
-        <div id="right">
-            <div id="snap-build">Take Snapshot</div>
-        </div>
-    </div>
 
-    <div id="build-form-box">
-        <div class="build-form">
-            <label for="brand-name">Build Name</label>
-            <input type="text" id="build-name" placeholder="e.g. Car">
+        <div class="action-bar">
+            <p id="status-message" role="status"></p>
+            <button type="button" class="button" id="snap-build"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#camera"></use></svg><span id="snap-label">Take photo</span></button>
+            <button type="button" class="button primary" id="upload-build">Save build</button>
         </div>
-    </div>
+    </main>
 
+    <script src="ui.js"></script>
     <script src="sw-register.js"></script>
     <script src="storage.js"></script>
     <script src="upload-build.js"></script>

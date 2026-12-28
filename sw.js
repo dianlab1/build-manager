@@ -1,9 +1,9 @@
 // Change the version with every release, or phones keep the old files
 const CACHE_PREFIX = "paint-inventory-";
-const CACHE_NAME = CACHE_PREFIX + "v5.0";
+const CACHE_NAME = CACHE_PREFIX + "v6.0";
 
 // The text reader is large and rarely changes, so it has its own cache
-// that survives app updates. It fills up when Upload Paint is first opened.
+// that survives app updates. It fills up when Add paint is first opened.
 const SCANNER_PREFIX = "hobby-lair-scanner-";
 const SCANNER_CACHE = SCANNER_PREFIX + "5.1.1";
 const SCANNER_PATH = "/lib/tesseract/";
@@ -18,6 +18,7 @@ const urlsToCache = [
     "upload-build.html",
     "manifest.json",
     "style.css",
+    "ui.js",
     "sw-register.js",
     "storage.js",
     "backup.js",
@@ -31,7 +32,12 @@ const urlsToCache = [
     "icons/icon-192.png",
     "icons/icon-512.png",
     "icons/apple-touch-icon.png",
-    "images/appBackground.png"
+    "images/workshop.webp",
+    "images/ui-icons.svg",
+    "fonts/barlow-latin-400-normal.woff2",
+    "fonts/barlow-latin-600-normal.woff2",
+    "fonts/barlow-condensed-latin-600-normal.woff2",
+    "fonts/barlow-condensed-latin-700-normal.woff2"
 ];
 
 self.addEventListener("install", function (event) {

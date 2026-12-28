@@ -3,52 +3,96 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Paint Inventory - Hobby Lair</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Paints - Hobby Lair</title>
+    <meta name="theme-color" content="#12352d">
+    <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hobby Lair">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <link rel="icon" href="icons/icon-192.png">
-    <meta name="mobile-web-app-capable" content="yes">
 </head>
 
-<body>
-    <div id="back">Main Menu</div>
-    <div id="main-heading">Paint Inventory</div>
-    <div id="sub-heading">Manage/Edit Paint Items</div>
+<body class="">
+    <aside class="side">
+        <a class="brand" href="index.html">Hobby Lair</a>
+        <nav class="tabs" aria-label="Main">
+            <a href="index.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#home"></use></svg><span>Home</span></a>
+            <a href="paint-inventory.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#jar"></use></svg><span>Paints</span></a>
+            <a href="build-inventory.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#car"></use></svg><span>Builds</span></a>
+        </nav>
+    </aside>
 
-    <div id="paint-list"></div>
+    <main>
+        <header class="page-head">
+            <h1>Paints</h1>
+            <a class="button primary add" href="upload-paint.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#plus"></use></svg>Add paint</a>
+        </header>
 
-    <div id="edit-modal" class="modal hidden">
-        <div class="modal-content">
-            <h2>Edit Paint</h2>
-            <label for="edit-brand">Brand Name</label>
-            <input type="text" id="edit-brand">
-
-            <label for="edit-code">Color Code</label>
-            <input type="text" id="edit-code">
-
-            <label for="edit-name">Color Name</label>
-            <input type="text" id="edit-name">
-
-            <label for="edit-fullness">Fullness</label>
-            <select id="edit-fullness">
-                <option value="Full">Full</option>
-                <option value="Half">Half</option>
-                <option value="Low">Low</option>
-                <option value="Empty">Empty</option>
-            </select>
-
-            <div class="modal-buttons">
-                <button id="save-edit">Save</button>
-                <button id="delete-paint">Delete</button>
-                <button id="close-edit">Cancel</button>
+        <div id="paint-tools" class="list-tools" hidden>
+            <input type="search" id="paint-search" placeholder="Search code, name or brand" aria-label="Search paints" autocomplete="off">
+            <div class="chips">
+                <button type="button" data-show="all" aria-pressed="true">All</button>
+                <button type="button" data-show="low" aria-pressed="false">Running low</button>
+                <label class="sort">Sort by
+                    <select id="paint-sort">
+                        <option value="code">Code</option>
+                        <option value="name">Name</option>
+                        <option value="newest">Newest</option>
+                    </select>
+                </label>
             </div>
         </div>
-    </div>
+
+        <p id="paint-message" class="notice" role="status" hidden></p>
+        <div id="paint-list" class="shelf"></div>
+
+        <dialog id="edit-dialog" class="sheet" aria-labelledby="edit-title">
+            <form id="edit-form" method="dialog">
+                <div class="sheet-head">
+                    <div id="edit-jar" class="jar-preview"></div>
+                    <h2 id="edit-title" tabindex="-1" autofocus>Edit paint</h2>
+                </div>
+
+                <fieldset class="segments">
+                    <legend>How much is left</legend>
+                    <label><input type="radio" name="fullness" value="Full" checked><span>Full</span></label>
+                    <label><input type="radio" name="fullness" value="Half"><span>Half</span></label>
+                    <label><input type="radio" name="fullness" value="Low"><span>Low</span></label>
+                    <label><input type="radio" name="fullness" value="Empty"><span>Empty</span></label>
+                </fieldset>
+
+                <div class="field-pair">
+                    <div class="field">
+                        <label for="edit-code">Color code</label>
+                        <input type="text" id="edit-code" autocomplete="off" autocapitalize="characters">
+                    </div>
+                    <div class="field">
+                        <label for="edit-brand">Brand</label>
+                        <input type="text" id="edit-brand" autocomplete="off">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="edit-name">Color name</label>
+                    <input type="text" id="edit-name" autocomplete="off">
+                </div>
+
+                <p id="edit-error" class="form-error" role="alert"></p>
+
+                <div class="sheet-buttons">
+                    <button type="submit" class="button primary">Save</button>
+                    <button type="button" class="button" id="close-edit">Cancel</button>
+                    <button type="button" class="button danger" id="delete-paint">Delete</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+
+    <script src="ui.js"></script>
     <script src="sw-register.js"></script>
     <script src="storage.js"></script>
     <script src="paint-color.js"></script>

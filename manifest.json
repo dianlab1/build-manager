@@ -2,10 +2,11 @@
     "name": "Hobby Lair",
     "short_name": "Hobby Lair",
     "description": "Scan and track Tamiya paints and builds",
+    "id": "index.html",
     "start_url": "index.html",
     "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#00fe7f",
+    "background_color": "#12352d",
+    "theme_color": "#12352d",
     "orientation": "portrait",
     "icons": [
         {
