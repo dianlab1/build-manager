@@ -12,7 +12,7 @@ document.getElementById("backup").addEventListener("click", async function () {
         const builds = await getItems(BUILDS);
 
         if (paints.length + builds.length === 0) {
-            alert("There is nothing to back up yet.");
+            showToast("There is nothing to back up yet.");
             return;
         }
 
@@ -34,7 +34,7 @@ document.getElementById("backup").addEventListener("click", async function () {
         );
     } catch (error) {
         console.error("Backup failed:", error);
-        alert("The backup could not be made. Please try again.");
+        showToast("The backup could not be made. Please try again.");
     }
 });
 
@@ -93,14 +93,16 @@ restoreInput.addEventListener("change", async function () {
         backup = readBackup(await file.text());
     } catch (error) {
         console.error("Unreadable backup:", error);
-        alert("This file is not a Hobby Lair backup.");
+        showToast("This file is not a Hobby Lair backup.");
         return;
     }
 
-    const confirmed = confirm(
-        `Restore ${backup.paints.length} paint(s) and ${backup.builds.length} build(s)? ` +
-        "Other items stay. Items that are also in the backup go back to their backed-up version."
-    );
+    const confirmed = await askConfirm({
+        title: "Restore this backup?",
+        text: `It holds ${backup.paints.length} paint(s) and ${backup.builds.length} build(s). ` +
+            "Other items stay. Items that are also in the backup go back to their backed-up version.",
+        confirmLabel: "Restore"
+    });
 
     if (!confirmed) {
         return;
@@ -108,10 +110,11 @@ restoreInput.addEventListener("change", async function () {
 
     try {
         await saveItems({ [PAINTS]: backup.paints, [BUILDS]: backup.builds });
-        alert("Backup restored.");
+        showToast("Backup restored.");
+        renderHome();
     } catch (error) {
         console.error("Restore failed:", error);
-        alert(saveErrorMessage(error));
+        showToast(saveErrorMessage(error));
     }
 });
 

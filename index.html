@@ -3,59 +3,80 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Hobby Lair</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#12352d">
+    <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hobby Lair">
-
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <link rel="icon" href="icons/icon-192.png">
-    <meta name="mobile-web-app-capable" content="yes">
 </head>
 
-<body>
-    <!-- <button id="go">Read Text</button>
-    <input type="file" id="file-input" accept="image/*"> -->
+<body class="home">
+    <aside class="side">
+        <a class="brand" href="index.html">Hobby Lair</a>
+        <nav class="tabs" aria-label="Main">
+            <a href="index.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#home"></use></svg><span>Home</span></a>
+            <a href="paint-inventory.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#jar"></use></svg><span>Paints</span></a>
+            <a href="build-inventory.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#car"></use></svg><span>Builds</span></a>
+        </nav>
+    </aside>
 
-    <!-- <video id="video-feed" autoplay playsinline style="width: 100%; max-width: 400px;"></video>
-    <button id="capture-btn">Take Snapshot</button>
-    <canvas id="capture-canvas" style="display: none;"></canvas>
-    <img id="snapshot-result" alt="Snapshot result"> -->
+    <main>
+        <header class="hero">
+            <h1>Hobby Lair</h1>
+        </header>
 
-    <div id="main-heading">Hobby Lair</div>
-
-
-    <div class="containers">
-        <div class="paint-box">
-            <div id="paint-inventory">Paint Inventory</div>
+        <div class="totals">
+            <a href="paint-inventory.html"><strong id="paint-total">&nbsp;</strong><span id="paint-total-label">paints</span></a>
+            <a href="build-inventory.html"><strong id="build-total">&nbsp;</strong><span id="build-total-label">builds</span></a>
         </div>
-    </div>
 
-    <div class="containers">
-        <div class="build-box">
-            <div id="build-inventory">Build Inventory</div>
+        <div class="quick-add">
+            <a class="button primary" href="upload-paint.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#plus"></use></svg>Add paint</a>
+            <a class="button" href="upload-build.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#plus"></use></svg>Add build</a>
         </div>
-    </div>
-    <div id="check-update">Check for Updates</div>
-    <div class="backup-tools">
-        <button type="button" id="backup">Back Up</button>
-        <button type="button" id="restore">Restore</button>
-        <input type="file" id="restore-file" accept=".json,application/json" hidden>
-    </div>
 
-    <div class="inputs">
-        <div id="left">
-            <div id="paint-image">Upload Paint</div>
-        </div>
-        <div id="right">
-            <div id="build-image">Upload Build</div>
-        </div>
-    </div>
+        <p id="home-message" class="notice" hidden></p>
+
+        <section id="low-section" hidden>
+            <div class="section-head">
+                <h2>Running low</h2>
+                <a href="paint-inventory.html?show=low">See all</a>
+            </div>
+            <div id="low-list" class="shelf shelf-row"></div>
+        </section>
+
+        <section id="latest-section" hidden>
+            <div class="section-head">
+                <h2>Latest builds</h2>
+                <a href="build-inventory.html">See all</a>
+            </div>
+            <div id="latest-list" class="prints prints-row"></div>
+        </section>
+
+        <section>
+            <div class="section-head">
+                <h2>Look after your collection</h2>
+            </div>
+            <div class="tools">
+                <button type="button" id="backup"><strong>Back up</strong><span>Save paints, builds and photos to a file</span></button>
+                <button type="button" id="restore"><strong>Restore</strong><span>Bring them back from a backup file</span></button>
+                <button type="button" id="check-update"><strong>Check for updates</strong><span>Get the newest version of the app</span></button>
+            </div>
+            <input type="file" id="restore-file" accept=".json,application/json" hidden>
+        </section>
+    </main>
+
+    <script src="ui.js"></script>
     <script src="sw-register.js"></script>
     <script src="storage.js"></script>
+    <script src="paint-color.js"></script>
     <script src="backup.js"></script>
     <script src="main.js"></script>
 </body>

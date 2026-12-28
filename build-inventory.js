@@ -1,53 +1,58 @@
-document.getElementById('back').addEventListener("click", function () {
-    window.location.href = "index.html";
-});
+// ============================================================
+// BUILD GALLERY
+// ============================================================
 
-let buildList = document.querySelector("#build-list");
-let currentEditId = null;
+const buildList = document.getElementById("build-list");
+const buildMessage = document.getElementById("build-message");
+
+const editDialog = document.getElementById("edit-dialog");
+const editForm = document.getElementById("edit-form");
+const editError = document.getElementById("edit-error");
+const editPhoto = document.getElementById("edit-photo");
+const nameInput = document.getElementById("edit-build-name");
+
+const pageOptions = new URLSearchParams(window.location.search);
+
 let builds = [];
+let currentEditId = null;
 
-async function renderBuildList() {
+
+async function loadBuilds() {
     try {
         builds = await getItems(BUILDS);
     } catch (error) {
         console.error("Could not read saved builds:", error);
-        buildList.textContent = "Your builds could not be loaded. Please close the app and open it again.";
+        showNotice(buildMessage, "Your builds could not be loaded. Please close the app and open it again.");
         return;
     }
 
-    buildList.innerHTML = "";
-
-    builds.forEach(function (build) {
-        let buildItem = document.createElement("div");
-        buildItem.classList.add("build-item");
-        buildItem.setAttribute("data-id", build.id);
-
-        let heading = document.createElement("h3");
-        heading.textContent = build.name;
-        buildItem.appendChild(heading);
-
-        if (build.image) {
-            let photo = document.createElement("img");
-            photo.src = build.image;
-            photo.alt = build.name;
-            buildItem.appendChild(photo);
-        }
-
-        buildList.appendChild(buildItem);
-
-        buildItem.addEventListener("click", function () {
-            openEditModal(build.id);
-        });
+    // Newest first
+    builds.sort(function (a, b) {
+        return b.id - a.id;
     });
+
+    if (builds.length === 0) {
+        showNotice(buildMessage, "No builds in the gallery yet.", {
+            label: "Add your first build",
+            href: "upload-build.html"
+        });
+    } else {
+        showNotice(buildMessage, "");
+    }
+
+    buildList.replaceChildren(...builds.map(function (build) {
+        const item = makeBuildItem(build);
+        item.addEventListener("click", function () {
+            openEditDialog(build.id);
+        });
+        return item;
+    }));
 }
 
-renderBuildList();
 
-function closeEditModal() {
-    document.getElementById("edit-modal").classList.add("hidden");
-}
-
-document.getElementById("close-edit").addEventListener("click", closeEditModal);
+// ============================================================
+// EDIT
+// ============================================================
 
 function findBuild(id) {
     return builds.find(function (build) {
@@ -55,36 +60,64 @@ function findBuild(id) {
     });
 }
 
-function openEditModal(id) {
-    let buildToEdit = findBuild(id);
 
-    currentEditId = id;
+function openEditDialog(id) {
+    const build = findBuild(id);
 
-    document.getElementById("edit-build-name").value = buildToEdit.name;
-
-    document.getElementById("edit-modal").classList.remove("hidden");
-}
-
-document.getElementById("save-edit").addEventListener("click", async function () {
-    let updatedBuild = {
-        ...findBuild(currentEditId),
-        name: document.getElementById("edit-build-name").value
-    };
-
-    try {
-        await saveItem(BUILDS, updatedBuild);
-    } catch (error) {
-        console.error("Could not save build:", error);
-        alert(saveErrorMessage(error));
+    if (!build) {
         return;
     }
 
-    closeEditModal();
-    renderBuildList();
+    currentEditId = id;
+    nameInput.value = build.name;
+    editError.textContent = "";
+
+    editPhoto.hidden = !build.image;
+    if (build.image) {
+        editPhoto.src = build.image;
+        editPhoto.alt = build.name || "Unnamed build";
+    } else {
+        editPhoto.removeAttribute("src");
+    }
+
+    editDialog.showModal();
+}
+
+
+closeOnBackdrop(editDialog);
+
+document.getElementById("close-edit").addEventListener("click", function () {
+    editDialog.close();
 });
 
+
+editForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    try {
+        await saveItem(BUILDS, {
+            ...findBuild(currentEditId),
+            name: nameInput.value.trim()
+        });
+    } catch (error) {
+        console.error("Could not save build:", error);
+        editError.textContent = saveErrorMessage(error);
+        return;
+    }
+
+    editDialog.close();
+    showToast("Build updated.");
+    loadBuilds();
+});
+
+
 document.getElementById("delete-build").addEventListener("click", async function () {
-    let confirmed = confirm("Are you sure you want to delete this build?");
+    const confirmed = await askConfirm({
+        title: "Delete this build?",
+        text: `${findBuild(currentEditId).name || "This build"} and its photo will be removed.`,
+        confirmLabel: "Delete",
+        danger: true
+    });
 
     if (!confirmed) {
         return;
@@ -94,10 +127,26 @@ document.getElementById("delete-build").addEventListener("click", async function
         await deleteItem(BUILDS, currentEditId);
     } catch (error) {
         console.error("Could not delete build:", error);
-        alert("Not deleted: something went wrong. Please try again.");
+        editError.textContent = "Not deleted: something went wrong. Please try again.";
         return;
     }
 
-    closeEditModal();
-    renderBuildList();
+    editDialog.close();
+    showToast("Build deleted.");
+    loadBuilds();
 });
+
+
+// ============================================================
+// START
+// ============================================================
+
+loadBuilds().then(function () {
+    if (pageOptions.has("edit")) {
+        openEditDialog(Number(pageOptions.get("edit")));
+
+        // Reloading the page should not open the sheet again
+        history.replaceState(null, "", window.location.pathname);
+    }
+});
+onReturn(loadBuilds);

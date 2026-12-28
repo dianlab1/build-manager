@@ -41,16 +41,27 @@ function showStatus(text) {
 
 
 // ============================================================
-// BACK BUTTON
+// CAMERA BOX
 // ============================================================
 
-document.getElementById("back").addEventListener("click", function () {
+const cameraBox = document.getElementById("camera");
+const snapLabel = document.getElementById("snap-label");
 
-    // Stop camera before leaving page
-    stopCamera();
+function updateSnapLabel() {
+    snapLabel.textContent = hasSnapshot ? "Retake photo" : "Take photo";
+}
 
-    window.location.href = "index.html";
 
+// ============================================================
+// LEAVING AND COMING BACK
+// ============================================================
+
+window.addEventListener("pagehide", stopCamera);
+
+onReturn(function () {
+    if (!hasSnapshot) {
+        startCamera();
+    }
 });
 
 
@@ -131,6 +142,8 @@ async function startCamera() {
 
         // There is no frozen snapshot anymore
         hasSnapshot = false;
+        cameraBox.classList.remove("is-off");
+        updateSnapLabel();
 
 
         console.log("Camera started successfully.");
@@ -144,6 +157,7 @@ async function startCamera() {
             error
         );
 
+        cameraBox.classList.add("is-off");
         showStatus("The camera isn't available. Allow camera access for this app and open this page again.");
 
     }
@@ -293,6 +307,8 @@ captureBtn.addEventListener(
         // We now have a valid snapshot
         hasSnapshot = true;
 
+        updateSnapLabel();
+
         showStatus("");
 
 
@@ -333,7 +349,7 @@ saveBtn.addEventListener(
                 "Take a snapshot before uploading the build."
             );
 
-            showStatus("Take a snapshot of the build first.");
+            showStatus("Take a photo of the build first.");
 
             return;
 
@@ -345,7 +361,7 @@ saveBtn.addEventListener(
         // ====================================================
 
         let buildName =
-            buildInput.value;
+            buildInput.value.trim();
 
 
         // ====================================================
@@ -395,7 +411,9 @@ saveBtn.addEventListener(
         }
 
 
-        showStatus("Build saved.");
+        showStatus("");
+
+        showToast(`${buildName || "Your build"} is in the gallery.`);
 
 
         // ====================================================

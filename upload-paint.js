@@ -19,7 +19,7 @@ const saveBtn = document.querySelector("#upload-image");
 const brandInput = document.querySelector("#brand-name");
 const colorCodeInput = document.querySelector("#color-code");
 const colorNameInput = document.querySelector("#color-name");
-const fullnessInput = document.querySelector("#paint-fullness");
+const paintForm = document.querySelector(".paper");
 
 // Camera stream
 let cameraStream = null;
@@ -86,15 +86,27 @@ getScanner().catch(function (error) {
 
 
 // ============================================================
-// BACK BUTTON
+// CAMERA BOX
 // ============================================================
 
-document.getElementById("back").addEventListener("click", function () {
+const cameraBox = document.getElementById("camera");
+const snapLabel = document.getElementById("snap-label");
 
-    stopCamera();
+function updateSnapLabel() {
+    snapLabel.textContent = hasSnapshot ? "Scan again" : "Scan label";
+}
 
-    window.location.href = "index.html";
 
+// ============================================================
+// LEAVING AND COMING BACK
+// ============================================================
+
+window.addEventListener("pagehide", stopCamera);
+
+onReturn(function () {
+    if (!hasSnapshot) {
+        startCamera();
+    }
 });
 
 
@@ -163,6 +175,8 @@ async function startCamera() {
 
         // Reset snapshot state
         hasSnapshot = false;
+        cameraBox.classList.remove("is-off");
+        updateSnapLabel();
 
         console.log("Camera started successfully.");
 
@@ -175,7 +189,8 @@ async function startCamera() {
             error
         );
 
-        showStatus("The camera isn't available. You can still type in the paint details below.");
+        cameraBox.classList.add("is-off");
+        showStatus("The camera isn't available. You can still type in the paint details.");
 
     }
 
@@ -407,6 +422,40 @@ const tamiyaColors = {
 
 
 // ============================================================
+// JAR PREVIEW
+// ============================================================
+
+// The name we filled in ourselves, so a typed name is never replaced
+let suggestedName = "";
+
+function updateJar() {
+    document.getElementById("paint-jar").replaceChildren(
+        makeJar(colorCodeInput.value, readFullness(paintForm))
+    );
+}
+
+colorCodeInput.addEventListener("input", function () {
+
+    const brand = brandInput.value.trim().toLowerCase();
+
+    if (brand && brand !== "tamiya") {
+        return;
+    }
+
+    if (colorNameInput.value === suggestedName) {
+        suggestedName =
+            tamiyaColors[colorCodeInput.value.trim().toUpperCase()] || "";
+        colorNameInput.value = suggestedName;
+    }
+
+});
+
+paintForm.addEventListener("input", updateJar);
+
+updateJar();
+
+
+// ============================================================
 // TAKE SNAPSHOT + OCR
 // ============================================================
 
@@ -438,7 +487,7 @@ captureBtn.addEventListener("click", async () => {
             "Camera is not ready."
         );
 
-        showStatus("The camera isn't ready. You can also type in the paint details below.");
+        showStatus("The camera isn't ready. You can also type in the paint details.");
 
         return;
 
@@ -449,6 +498,8 @@ captureBtn.addEventListener("click", async () => {
     captureBtn.dataset.scanning = "true";
 
     const thisScan = currentScan;
+
+    cameraBox.classList.add("is-scanning");
 
     showStatus("Reading the label...");
 
@@ -705,7 +756,7 @@ captureBtn.addEventListener("click", async () => {
                 "Snapshot frozen."
             );
 
-            showStatus("Paint recognized. Check the details, then tap Upload Paint.");
+            showStatus("Paint recognized. Check the details, then tap Save paint.");
 
         }
 
@@ -735,7 +786,7 @@ captureBtn.addEventListener("click", async () => {
                 "Camera remains live. Try again."
             );
 
-            showStatus("Couldn't read the label. Try again, or type in the details below.");
+            showStatus("Couldn't read the label. Try again, or type in the details.");
 
         }
 
@@ -749,7 +800,7 @@ captureBtn.addEventListener("click", async () => {
         );
 
         if (thisScan === currentScan) {
-            showStatus("Scanning isn't available right now. You can type in the details below.");
+            showStatus("Scanning isn't available right now. You can type in the details.");
         }
 
 
@@ -764,6 +815,9 @@ captureBtn.addEventListener("click", async () => {
 
         // Scanner is ready for another attempt
         captureBtn.dataset.scanning = "false";
+        cameraBox.classList.remove("is-scanning");
+        updateSnapLabel();
+        updateJar();
 
     }
 
@@ -827,7 +881,7 @@ saveBtn.addEventListener(
 
             image: hasSnapshot ? resultImage.src : "",
 
-            fullness: fullnessInput.value
+            fullness: readFullness(paintForm)
 
         };
 
@@ -867,7 +921,9 @@ saveBtn.addEventListener(
 
         currentScan++;
 
-        showStatus("Paint saved.");
+        showStatus("");
+
+        showToast(`${colorCode || colorName} is on the shelf.`);
 
 
         // ====================================================
@@ -876,11 +932,15 @@ saveBtn.addEventListener(
 
         colorNameInput.value = "";
 
+        suggestedName = "";
+
         colorCodeInput.value = "";
 
         brandInput.value = "Tamiya";
 
-        fullnessInput.value = "Full";
+        setFullness(paintForm, "Full");
+
+        updateJar();
 
 
         // ====================================================
@@ -915,9 +975,6 @@ saveBtn.addEventListener(
 
 
         await startCamera();
-
-        // Say it again: a blocked camera replaces the message above
-        showStatus("Paint saved.");
 
 
         console.log(

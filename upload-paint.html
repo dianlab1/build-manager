@@ -3,69 +3,82 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Paint - Hobby Lair</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Add paint - Hobby Lair</title>
+    <meta name="theme-color" content="#12352d">
+    <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hobby Lair">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <link rel="icon" href="icons/icon-192.png">
-    <meta name="mobile-web-app-capable" content="yes">
 </head>
 
-<body>
-    <div id="back">Main Menu</div>
-    <div id="main-heading">Upload Paint</div>
+<body class="adding" data-page="add">
+    <aside class="side">
+        <a class="brand" href="index.html">Hobby Lair</a>
+        <nav class="tabs" aria-label="Main">
+            <a href="index.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#home"></use></svg><span>Home</span></a>
+            <a href="paint-inventory.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#jar"></use></svg><span>Paints</span></a>
+            <a href="build-inventory.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#car"></use></svg><span>Builds</span></a>
+        </nav>
+    </aside>
 
-    <div class="output">
-        <video id="video-feed" autoplay playsinline muted></video>
-        <img id="snapshot-result" alt="Snapshot result">
-    </div>
+    <main>
+        <header class="page-head">
+            <a id="back" class="back" href="paint-inventory.html" aria-label="Back to paints"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#back"></use></svg></a>
+            <h1>Add paint</h1>
+        </header>
 
-    <p id="status-message" role="status"></p>
+        <div class="add-layout">
+            <div id="camera" class="camera">
+                <video id="video-feed" autoplay playsinline muted></video>
+                <img id="snapshot-result" alt="Your snapshot">
+                <div class="camera-guide guide-label" aria-hidden="true"></div>
+                <p class="camera-off"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#camera"></use></svg>The camera is off</p>
+            </div>
+            <canvas id="capture-canvas" hidden></canvas>
 
-    <canvas id="capture-canvas" style="display: none;"></canvas>
+            <div class="paper">
+                <div class="sheet-head">
+                    <div id="paint-jar" class="jar-preview"></div>
+                    <div class="field">
+                        <label for="color-code">Color code</label>
+                        <input type="text" id="color-code" placeholder="e.g. X-4" autocomplete="off" autocapitalize="characters">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="color-name">Color name</label>
+                    <input type="text" id="color-name" placeholder="e.g. Blue" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="brand-name">Brand</label>
+                    <input type="text" id="brand-name" placeholder="e.g. Tamiya" autocomplete="off">
+                </div>
+                <fieldset class="segments">
+                    <legend>How much is left</legend>
+                    <label><input type="radio" name="fullness" value="Full" checked><span>Full</span></label>
+                    <label><input type="radio" name="fullness" value="Half"><span>Half</span></label>
+                    <label><input type="radio" name="fullness" value="Low"><span>Low</span></label>
+                    <label><input type="radio" name="fullness" value="Empty"><span>Empty</span></label>
+                </fieldset>
+            </div>
+        </div>
 
-    <div class="paint-buttons">
-        <!-- <div id="left">
-            <div id="scan-image">Scan Paint</div>
-        </div> -->
-        <div id="middle">
-            <div id="upload-image">Upload Paint</div>
+        <div class="action-bar">
+            <p id="status-message" role="status"></p>
+            <button type="button" class="button" id="snap-image"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#camera"></use></svg><span id="snap-label">Scan label</span></button>
+            <button type="button" class="button primary" id="upload-image">Save paint</button>
         </div>
-        <div id="right">
-            <div id="snap-image">Take Snapshot</div>
-        </div>
-    </div>
+    </main>
 
-    <div id="paint-form-box">
-        <div class="paint-form">
-            <label for="brand-name">Brand Name</label>
-            <input type="text" id="brand-name" placeholder="e.g. Tamiya">
-        </div>
-        <div class="paint-form">
-            <label for="color-code">Color Code</label>
-            <input type="text" id="color-code" placeholder="e.g. X-4">
-        </div>
-        <div class="paint-form">
-            <label for="color-name">Color Name</label>
-            <input type="text" id="color-name" placeholder="e.g. Red">
-        </div>
-        <div class="paint-form">
-            <label for="paint-fullness">Fullness</label>
-            <select id="paint-fullness">
-                <option value="Full">Full</option>
-                <option value="Half">Half</option>
-                <option value="Low">Low</option>
-                <option value="Empty">Empty</option>
-            </select>
-        </div>
-    </div>
-
+    <script src="ui.js"></script>
     <script src="sw-register.js"></script>
     <script src="storage.js"></script>
+    <script src="paint-color.js"></script>
     <script src="lib/tesseract/tesseract.min.js"></script>
     <script src="upload-paint.js"></script>
 </body>

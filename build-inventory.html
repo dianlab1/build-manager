@@ -3,39 +3,60 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Build Inventory - Hobby Lair</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Builds - Hobby Lair</title>
+    <meta name="theme-color" content="#12352d">
+    <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hobby Lair">
-
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <link rel="icon" href="icons/icon-192.png">
-    <meta name="mobile-web-app-capable" content="yes">
 </head>
 
-<body>
-    <div id="back">Main Menu</div>
-    <div id="main-heading">Build Inventory</div>
-    <div id="sub-heading-build">Manage/Edit Builds</div>
+<body class="">
+    <aside class="side">
+        <a class="brand" href="index.html">Hobby Lair</a>
+        <nav class="tabs" aria-label="Main">
+            <a href="index.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#home"></use></svg><span>Home</span></a>
+            <a href="paint-inventory.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#jar"></use></svg><span>Paints</span></a>
+            <a href="build-inventory.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#car"></use></svg><span>Builds</span></a>
+        </nav>
+    </aside>
 
-    <div id="build-list"></div>
+    <main>
+        <header class="page-head">
+            <h1>Builds</h1>
+            <a class="button primary add" href="upload-build.html"><svg class="icon" aria-hidden="true"><use href="images/ui-icons.svg#plus"></use></svg>Add build</a>
+        </header>
 
-    <div id="edit-modal" class="modal hidden">
-        <div class="modal-content">
-            <h2>Edit Build</h2>
-            <label for="edit-build-name">Build Name</label>
-            <input type="text" id="edit-build-name">
+        <p id="build-message" class="notice" role="status" hidden></p>
+        <div id="build-list" class="prints"></div>
 
-            <div class="modal-buttons">
-                <button id="save-edit">Save</button>
-                <button id="delete-build">Delete</button>
-                <button id="close-edit">Cancel</button>
-            </div>
-        </div>
-    </div>
+        <dialog id="edit-dialog" class="sheet" aria-labelledby="edit-title">
+            <form id="edit-form" method="dialog">
+                <img id="edit-photo" class="sheet-photo" alt="">
+                <h2 id="edit-title" tabindex="-1" autofocus>Edit build</h2>
+                <div class="field">
+                    <label for="edit-build-name">Build name</label>
+                    <input type="text" id="edit-build-name" autocomplete="off">
+                </div>
+
+                <p id="edit-error" class="form-error" role="alert"></p>
+
+                <div class="sheet-buttons">
+                    <button type="submit" class="button primary">Save</button>
+                    <button type="button" class="button" id="close-edit">Cancel</button>
+                    <button type="button" class="button danger" id="delete-build">Delete</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+
+    <script src="ui.js"></script>
     <script src="sw-register.js"></script>
     <script src="storage.js"></script>
     <script src="build-inventory.js"></script>

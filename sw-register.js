@@ -4,6 +4,11 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").then(function (registration) {
         swRegistration = registration;
 
+        // An update may have finished downloading on a page that is gone now
+        if (registration.waiting && navigator.serviceWorker.controller) {
+            promptUserToUpdate(registration.waiting);
+        }
+
         registration.addEventListener("updatefound", function () {
             let newWorker = registration.installing;
 
@@ -27,15 +32,22 @@ if ("serviceWorker" in navigator) {
 }
 
 function promptUserToUpdate(worker) {
-    let confirmed = confirm("A new version of the app is available. Update now?");
-    if (confirmed) {
-        worker.postMessage({ type: "SKIP_WAITING" });
+    // Updating reloads the page, so don't offer it while someone is adding an item
+    if (document.body.dataset.page === "add") {
+        return;
     }
+
+    showToast("A new version of the app is ready.", {
+        label: "Update",
+        run: function () {
+            worker.postMessage({ type: "SKIP_WAITING" });
+        }
+    });
 }
 
 function checkForUpdates() {
     if (!swRegistration) {
-        alert("App isn't ready yet — try again in a moment.");
+        showToast("App isn't ready yet — try again in a moment.");
         return;
     }
 
@@ -48,10 +60,10 @@ function checkForUpdates() {
     swRegistration.update().then(function () {
         // A new version announces itself once it has downloaded
         if (!swRegistration.installing && !swRegistration.waiting) {
-            alert("You have the latest version.");
+            showToast("You have the latest version.");
         }
     }).catch(function () {
-        alert("Couldn't check for updates. Are you online?");
+        showToast("Couldn't check for updates. Are you online?");
     });
 }
 
